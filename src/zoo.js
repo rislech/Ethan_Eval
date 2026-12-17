@@ -21,6 +21,12 @@ export const SPECIES = {
     needsWater: true, social: true, likes: null, swimmer: false, prey: true, speed: 1.6,
     blurb: 'Herd animal. Wants open grassland and a water hole.',
   },
+  monkey: {
+    id: 'monkey', name: 'Monkey', cost: 260, appeal: 1.8, upkeep: 6,
+    space: 8, ground: { [B.GRASS]: 1, [B.DIRT]: 0.8, [B.SAND]: 0.4 },
+    needsWater: false, social: true, likes: 'trees', swimmer: false, prey: true, speed: 1.7,
+    blurb: 'Playful troop animal. Loves trees to climb and friends to play with.',
+  },
   lion: {
     id: 'lion', name: 'Lion', cost: 420, appeal: 2.6, upkeep: 12,
     space: 20, ground: { [B.SAND]: 1, [B.GRASS]: 0.8, [B.DIRT]: 0.7 },

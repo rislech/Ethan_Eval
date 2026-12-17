@@ -56,6 +56,7 @@ is vendored in `vendor/three`.
 | Capybara | $120 | Grass, water (swims), a friend |
 | Penguin | $160 | Snow, water (swims), friends, rocks |
 | Zebra | $220 | Grassland, water, a herd |
+| Monkey | $260 | Grass, trees or hedges, a troop of friends |
 | Lion | $420 | Sand, rocks, lots of room; scares prey |
 | Giraffe | $460 | Grass, trees or hedges, room |
 | Elephant | $650 | A big yard, water, trees |
