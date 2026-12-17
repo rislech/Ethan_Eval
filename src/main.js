@@ -375,8 +375,8 @@ function placeBlock(x, y, z, id) {
 function buyAnimal(speciesId, x, y, z) {
   const spec = SPECIES[speciesId];
   if (state.money < spec.cost) { log(`Not enough money for a ${spec.name}.`, 'bad'); state.placing = null; selectSlot(state.slot); return null; }
-  const enc = analyzeEnclosure(world, x, y, z, spec.swimmer);
-  if (!enc) { log(`A ${spec.name} can't stand there.`, 'bad'); return null; }
+  const enc = analyzeEnclosure(world, x, y, z, spec);
+  if (!enc) { log(spec.aquatic ? `A ${spec.name} has to go in water.` : `A ${spec.name} can't stand there.`, 'bad'); return null; }
   const a = new Animal(speciesId, x, y, z);
   a.enc = enc;
   state.animals.push(a);
@@ -413,10 +413,10 @@ function settleAnimal(a) {
 
 function analyzeAnimals() {
   for (const a of state.animals) {
-    let enc = analyzeEnclosure(world, a.cellX, a.level, a.cellZ, a.spec.swimmer);
+    let enc = analyzeEnclosure(world, a.cellX, a.level, a.cellZ, a.spec);
     if (!enc) {
       settleAnimal(a);
-      enc = analyzeEnclosure(world, a.cellX, a.level, a.cellZ, a.spec.swimmer);
+      enc = analyzeEnclosure(world, a.cellX, a.level, a.cellZ, a.spec);
     }
     a.enc = enc;
   }
@@ -539,6 +539,7 @@ function newGame() {
     state.animals.push(a);
     scene.add(a.group);
   }
+  analyzeAnimals();
   save();
 }
 

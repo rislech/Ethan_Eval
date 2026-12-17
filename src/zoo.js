@@ -21,6 +21,12 @@ export const SPECIES = {
     needsWater: true, social: true, likes: null, swimmer: false, prey: true, speed: 1.6,
     blurb: 'Herd animal. Wants open grassland and a water hole.',
   },
+  monkey: {
+    id: 'monkey', name: 'Monkey', cost: 260, appeal: 1.8, upkeep: 6,
+    space: 8, ground: { [B.GRASS]: 1, [B.DIRT]: 0.8, [B.SAND]: 0.4 },
+    needsWater: false, social: true, likes: 'trees', swimmer: false, prey: true, speed: 1.7,
+    blurb: 'Playful troop animal. Loves trees to climb and friends to play with.',
+  },
   lion: {
     id: 'lion', name: 'Lion', cost: 420, appeal: 2.6, upkeep: 12,
     space: 20, ground: { [B.SAND]: 1, [B.GRASS]: 0.8, [B.DIRT]: 0.7 },
@@ -38,6 +44,12 @@ export const SPECIES = {
     space: 30, ground: { [B.DIRT]: 1, [B.GRASS]: 0.9, [B.SAND]: 0.9 },
     needsWater: true, social: false, likes: 'trees', swimmer: false, prey: false, speed: 0.9,
     blurb: 'Huge crowd-pleaser. Needs a big yard, water and trees.',
+  },
+  dolphin: {
+    id: 'dolphin', name: 'Dolphin', cost: 700, appeal: 3.4, upkeep: 15,
+    space: 24, ground: {},
+    needsWater: true, social: true, likes: null, swimmer: true, aquatic: true, prey: false, speed: 2.2,
+    blurb: 'Lives only in water. Dig a big pool at least two blocks deep and get it a friend.',
   },
 };
 
@@ -59,13 +71,16 @@ function cellKind(world, x, y, z, swimmer) {
   return null; // a hole or drop acts like a moat
 }
 
-export function analyzeEnclosure(world, sx, sy, sz, swimmer) {
+// Dolphins (aquatic) can only use water cells: dry land acts as a wall for them.
+export function analyzeEnclosure(world, sx, sy, sz, spec) {
+  const swimmer = spec.swimmer, aquatic = !!spec.aquatic;
+  const usable = (k) => k === 'swim' || (k === 'land' && !aquatic);
   const cells = [];
   const set = new Set();
   const floor = {};
-  let landCells = 0, waterCells = 0, trees = 0, rocks = 0, hasWater = false, escaped = false;
+  let landCells = 0, waterCells = 0, deepCells = 0, trees = 0, rocks = 0, hasWater = false, escaped = false;
   const startKind = cellKind(world, sx, sy, sz, swimmer);
-  if (!startKind || startKind === 'water') return null;
+  if (!usable(startKind)) return null;
   const stack = [[sx, sz]];
   set.add(cellKey(sx, sz));
   const seenWall = new Set();
@@ -73,7 +88,10 @@ export function analyzeEnclosure(world, sx, sy, sz, swimmer) {
     const [x, z] = stack.pop();
     cells.push([x, z]);
     const kind = cellKind(world, x, sy, z, swimmer);
-    if (kind === 'swim') { waterCells++; hasWater = true; }
+    if (kind === 'swim') {
+      waterCells++; hasWater = true;
+      if (waterDepth(world, x, sy, z) >= 2) deepCells++;
+    }
     else {
       landCells++;
       const f = world.get(x, sy - 1, z);
@@ -86,7 +104,7 @@ export function analyzeEnclosure(world, sx, sy, sz, swimmer) {
       const k = cellKey(nx, nz);
       if (set.has(k)) continue;
       const nk = cellKind(world, nx, sy, nz, swimmer);
-      if (nk === 'land' || nk === 'swim') {
+      if (usable(nk)) {
         set.add(k);
         stack.push([nx, nz]);
       } else if (!seenWall.has(k)) {
@@ -100,7 +118,18 @@ export function analyzeEnclosure(world, sx, sy, sz, swimmer) {
       }
     }
   }
-  return { cells, set, floor, landCells, waterCells, area: cells.length, hasWater, trees, rocks, escaped, level: sy };
+  return { cells, set, floor, landCells, waterCells, deepCells, area: cells.length, hasWater, trees, rocks, escaped, level: sy };
+}
+
+// How many water blocks are stacked under (and at) an animal's level.
+function waterDepth(world, x, y, z) {
+  let n = 0;
+  for (let yy = y; yy >= 0 && n < 4; yy--) {
+    const b = world.get(x, yy, z);
+    if (b === B.WATER) n++;
+    else if (b !== B.AIR || n > 0) break;
+  }
+  return n;
 }
 
 // Score 0..100 with a breakdown the player can read.
@@ -115,16 +144,22 @@ export function scoreHappiness(spec, enc, sameSpeciesCount, predatorNearby, crow
   parts.push(['Space', Math.round(space * 30), 30]);
   if (space < 1) issues.push(`Needs ${spec.space} blocks of room each (has ${Math.floor(areaEach)}).`);
 
-  let terrain = 0;
-  if (enc.landCells > 0) {
-    let sum = 0;
-    for (const [id, n] of Object.entries(enc.floor)) sum += (spec.ground[id] || 0) * n;
-    terrain = sum / enc.landCells;
-  }
-  parts.push(['Terrain', Math.round(terrain * 25), 25]);
-  if (terrain < 0.7) {
-    const fav = Object.entries(spec.ground).sort((a, b) => b[1] - a[1])[0][0];
-    issues.push(`Prefers ${BLOCKS[fav].name.toLowerCase()} underfoot.`);
+  if (spec.aquatic) {
+    const deep = enc.area ? enc.deepCells / enc.area : 0;
+    parts.push(['Deep water', Math.round(deep * 25), 25]);
+    if (deep < 0.7) issues.push('Wants water at least two blocks deep.');
+  } else {
+    let terrain = 0;
+    if (enc.landCells > 0) {
+      let sum = 0;
+      for (const [id, n] of Object.entries(enc.floor)) sum += (spec.ground[id] || 0) * n;
+      terrain = sum / enc.landCells;
+    }
+    parts.push(['Terrain', Math.round(terrain * 25), 25]);
+    if (terrain < 0.7) {
+      const fav = Object.entries(spec.ground).sort((a, b) => b[1] - a[1])[0][0];
+      issues.push(`Prefers ${BLOCKS[fav].name.toLowerCase()} underfoot.`);
+    }
   }
 
   const water = !spec.needsWater || enc.hasWater ? 1 : 0;
