@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voxel Zoo</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <div id="hud">
+    <div id="stats">
+      <div class="stat"><span class="label">Money</span><span id="money">$0</span></div>
+      <div class="stat"><span class="label">Day</span><span id="day">1</span></div>
+      <div class="stat"><span class="label">Rating</span><span id="rating">☆☆☆☆☆</span></div>
+      <div class="stat"><span class="label">Guests</span><span id="guests">0</span></div>
+      <div class="stat"><span class="label">Animals</span><span id="animals">0</span></div>
+    </div>
+    <div id="daybar"><div id="dayfill"></div></div>
+    <div id="mode"></div>
+    <div id="crosshair">+</div>
+    <div id="tooltip" class="hidden"></div>
+    <div id="log"></div>
+    <div id="hotbar"></div>
+    <div id="hint">B: shop &nbsp;·&nbsp; H: help &nbsp;·&nbsp; Esc: pause</div>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>Voxel Zoo</h1>
+      <p class="tagline">Build enclosures block by block, keep your animals happy, and fill the park with guests.</p>
+      <button id="play">Click to play</button>
+      <div class="controls">
+        <div><b>WASD</b> move · <b>Mouse</b> look · <b>Space</b> jump · <b>Shift</b> run</div>
+        <div><b>Left click</b> remove block · <b>Right click</b> place block or animal</div>
+        <div><b>1–0 / wheel</b> pick block · <b>B</b> animal shop · <b>F</b> fly · <b>X</b> sell animal you look at</div>
+      </div>
+      <div class="tips">
+        <b>How to run your zoo</b>
+        <ul>
+          <li>Fence in a patch of land. Animals stay inside any closed ring of fence, hedge or other solid blocks.</li>
+          <li>Give each species what it likes: the right ground, water, room, friends, trees or rocks. Look at an animal to see what it needs.</li>
+          <li>Guests walk on <b>path</b> blocks from the gate. Run paths past your enclosures so they can see the animals.</li>
+          <li>Guests pay a ticket on arrival and donate more for happy animals. Animal upkeep is paid at the end of each day.</li>
+        </ul>
+      </div>
+      <div class="menu-row">
+        <button id="newgame" class="secondary">Start a new zoo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shop" class="overlay hidden">
+    <div class="panel wide">
+      <h2>Animal shop</h2>
+      <p class="sub">Pick an animal, then right-click inside an enclosure to place it. Press Esc to close.</p>
+      <div id="shopcards"></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
