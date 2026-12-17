@@ -107,6 +107,23 @@ const BUILDERS = {
     ];
     return { legs, head, tail, height: 1.2, radius: 0.35 };
   },
+  dolphin(g) {
+    const back = 0x5f7e99, belly = 0xd6e2ea, dark = 0x4a6680;
+    const body = new THREE.Group(); g.add(body);
+    part(body, 0.42, 0.4, 1.0, back, 0, 0.2, 0);
+    part(body, 0.34, 0.12, 0.9, belly, 0, 0.04, 0.02);
+    part(body, 0.34, 0.32, 0.3, back, 0, 0.2, 0.62);
+    part(body, 0.14, 0.1, 0.24, belly, 0, 0.1, 0.86);
+    part(body, 0.02, 0.05, 0.06, 0x141414, -0.175, 0.26, 0.64);
+    part(body, 0.02, 0.05, 0.06, 0x141414, 0.175, 0.26, 0.64);
+    part(body, 0.06, 0.3, 0.24, dark, 0, 0.5, -0.05).rotation.x = -0.5;
+    part(body, 0.34, 0.05, 0.14, dark, -0.28, 0.08, 0.2).rotation.y = 0.5;
+    part(body, 0.34, 0.05, 0.14, dark, 0.28, 0.08, 0.2).rotation.y = -0.5;
+    const tail = new THREE.Group(); tail.position.set(0, 0.2, -0.5); body.add(tail);
+    part(tail, 0.26, 0.26, 0.4, back, 0, 0, -0.18);
+    part(tail, 0.6, 0.06, 0.2, dark, 0, 0, -0.42);
+    return { legs: [], head: null, tail, body, flukes: true, leaps: true, height: 0.8, radius: 0.55 };
+  },
   lion(g) {
     const fur = 0xd29a4a, mane = 0x7a4a1c;
     part(g, 0.58, 0.52, 1.1, fur, 0, 0.78, 0);
@@ -239,12 +256,22 @@ export class Animal {
     const swing = moving ? Math.sin(this.anim * this.spec.speed * 7) * 0.55 : 0;
     this.rig.legs.forEach((l, i) => { l.rotation.x = i % 2 ? -swing : swing; });
     if (this.rig.waddle) this.rig.body.rotation.z = moving ? Math.sin(this.anim * 9) * 0.15 : 0;
-    if (this.rig.tail) this.rig.tail.rotation.y = Math.sin(this.anim * 2) * 0.4;
+    if (this.rig.flukes) this.rig.tail.rotation.x = Math.sin(this.anim * (moving ? 6 : 2)) * 0.35;
+    else if (this.rig.tail) this.rig.tail.rotation.y = Math.sin(this.anim * 2) * 0.4;
     if (this.rig.trunk) this.rig.trunk.rotation.x = Math.sin(this.anim * 1.3) * 0.25;
     if (this.rig.head && !moving) this.rig.head.rotation.x = Math.sin(this.anim * 0.7) * 0.08;
 
     this.group.position.copy(this.pos);
     this.group.rotation.y = this.heading;
+
+    // Dolphins now and then leap out of the water while swimming.
+    if (this.rig.leaps) {
+      if (this.leapT > 0) this.leapT -= dt;
+      else if (moving && Math.random() < dt * 0.2) this.leapT = 1.2;
+      const k = this.leapT > 0 ? 1 - this.leapT / 1.2 : 0;
+      this.group.position.y += Math.sin(Math.PI * k) * 1.5;
+      this.rig.body.rotation.x = this.leapT > 0 ? -Math.cos(Math.PI * k) * 0.7 : 0;
+    }
   }
 
   pickDestination() {

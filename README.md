@@ -60,6 +60,7 @@ is vendored in `vendor/three`.
 | Lion | $420 | Sand, rocks, lots of room; scares prey |
 | Giraffe | $460 | Grass, trees or hedges, room |
 | Elephant | $650 | A big yard, water, trees |
+| Dolphin | $700 | A big pool at least two blocks deep, a friend; lives only in water |
 
 ## Code layout
 
