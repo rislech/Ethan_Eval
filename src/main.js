@@ -539,6 +539,7 @@ function newGame() {
     state.animals.push(a);
     scene.add(a.group);
   }
+  analyzeAnimals();
   save();
 }
 
